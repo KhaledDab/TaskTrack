@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv run pytest *)",
+      "Bash(uv run ruff check *)",
+      "Bash(uv run ruff format *)",
+      "Bash(uv run alembic upgrade *)",
+      "Bash(uv run alembic revision *)",
+      "Bash(uv run alembic check *)",
+      "Bash(uv run alembic current *)",
+      "Bash(npm test *)",
+      "Bash(npm run lint *)",
+      "Bash(npm run typecheck *)",
+      "Bash(npx jest *)",
+      "Bash(npx tsc --noEmit *)"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(./backend/data/**)"
+    ]
+  }
+}

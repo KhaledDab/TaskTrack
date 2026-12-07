@@ -1,0 +1,23 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+backend/data/
+
+# mobile
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+
+# personal Claude Code config
+CLAUDE.local.md
+.claude/settings.local.json
