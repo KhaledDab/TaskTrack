@@ -1,4 +1,6 @@
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000';
+/** Single-user API token; required by the deployed backend, optional locally. */
+const API_TOKEN = process.env.EXPO_PUBLIC_API_TOKEN;
 
 export class ApiError extends Error {
   constructor(
@@ -28,6 +30,16 @@ function errorMessage(body: unknown, status: number): string {
   return `Request failed (${status})`;
 }
 
+export function buildHeaders(
+  hasBody: boolean,
+  token: string | undefined = API_TOKEN,
+): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (hasBody) headers['Content-Type'] = 'application/json';
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
 export async function request<T>(
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
   path: string,
@@ -37,7 +49,7 @@ export async function request<T>(
   try {
     response = await fetch(buildUrl(path, options.query), {
       method,
-      headers: options.body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers: buildHeaders(options.body !== undefined),
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
   } catch {

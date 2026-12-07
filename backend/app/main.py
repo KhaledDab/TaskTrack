@@ -1,20 +1,23 @@
-from fastapi import FastAPI, Request, status
+from fastapi import Depends, FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api import projects, tasks
-from app.config import settings
+from app.api.deps import require_token
+from app.config import check_auth_config, docs_options, settings
 from app.errors import AIRefusedError, AIUnavailableError, InvalidReferenceError, NotFoundError
 
-app = FastAPI(title="Task Track")
+check_auth_config(settings)
+
+app = FastAPI(title="Task Track", **docs_options(settings))
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.include_router(tasks.router)
-app.include_router(projects.router)
+app.include_router(tasks.router, dependencies=[Depends(require_token)])
+app.include_router(projects.router, dependencies=[Depends(require_token)])
 
 ERROR_STATUS: dict[type[Exception], int] = {
     NotFoundError: status.HTTP_404_NOT_FOUND,

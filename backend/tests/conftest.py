@@ -35,7 +35,7 @@ def client(db, fake_models):
     from fastapi.testclient import TestClient
 
     from app.ai.task_parser import TaskParser, get_task_parser
-    from app.api.deps import get_now
+    from app.api.deps import get_api_token, get_now
     from app.db import get_db
     from app.main import app
     from tests.fakes import fake_client
@@ -44,6 +44,8 @@ def client(db, fake_models):
     app.dependency_overrides[get_task_parser] = lambda: TaskParser(
         fake_client(fake_models), "test-model"
     )
+    # Auth off by default so a local API_TOKEN in .env never leaks into tests.
+    app.dependency_overrides[get_api_token] = lambda: None
     app.dependency_overrides[get_now] = lambda: datetime(2026, 12, 7, 19, 30, tzinfo=UTC)
     with TestClient(app) as test_client:
         yield test_client

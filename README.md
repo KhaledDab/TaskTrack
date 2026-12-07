@@ -8,6 +8,7 @@ A personal, AI-powered task manager for university, shift work, tutoring, side p
 - **Tasks**: title, area (study, work, tutoring, projects, personal), priority, deadline, notes. Tap the circle to complete (with a short animation); on a phone, swipe right to complete or left to delete. Add, complete and delete all show a toast with **Undo**.
 - **Projects**: create, archive, delete; each shows its open task count. Tasks mentioning a project name are linked to it.
 - **Deadlines** are stored in UTC and shown in Jerusalem time ("in 2h", "Fri 14:00").
+- **Single-user auth**: set `API_TOKEN` on the backend and the same value as `EXPO_PUBLIC_API_TOKEN` in `mobile/.env`; every request except `/health` then needs it. Locally, leave both empty to run without auth.
 - **Design**: light and dark mode follow the device setting; bottom tabs on phones, a sidebar and centered column on wide screens; right-to-left text, screen readers and reduced motion are supported. Design rules live in `.claude/skills/ui-design/SKILL.md` and tokens in `mobile/theme/`.
 
 ## Setup
@@ -26,6 +27,17 @@ cd backend && uv run uvicorn app.main:app --reload --host 0.0.0.0 --timeout-grac
 cd mobile && npx expo start        # press w for web, or scan the QR code with Expo Go
 ```
 API docs: http://localhost:8000/docs
+
+## Deploy (Railway)
+The backend ships as a Docker image (`backend/Dockerfile`, `backend/railway.json`). It keeps SQLite on a Railway volume so data survives redeploys, runs migrations on every start, refuses to start without an `API_TOKEN` of at least 16 characters, and hides `/docs` in production.
+
+1. Push the repo to GitHub. In Railway: **New Project → Deploy from GitHub repo**, then in the service **Settings** set **Root Directory** to `backend`.
+2. Right-click the service → **Attach volume**, mount path `/data` (the database lives at `/data/lifeos.db`).
+3. **Variables**: `GEMINI_API_KEY`, `API_TOKEN` (generate with `python -c "import secrets; print(secrets.token_urlsafe(32))"`), optionally `GEMINI_MODEL`.
+4. **Settings → Networking → Generate Domain**. Check `https://<domain>/health` returns `{"status":"ok"}`.
+5. In `mobile/.env` set `EXPO_PUBLIC_API_URL=https://<domain>` and `EXPO_PUBLIC_API_TOKEN=<your token>`, then restart Expo.
+
+`EXPO_PUBLIC_*` values are built into the app bundle, so don't publish a web build that contains your token.
 
 ## Test
 ```
