@@ -81,3 +81,14 @@ Live tests send real requests to Gemini (they use your API quota) and are skippe
 ```
 cd backend && uv run pytest -m live
 ```
+
+## CI (GitHub Actions)
+Every push and pull request runs `.github/workflows/ci.yml`. A red ✗ on the commit means something broke; click it to see which step.
+
+| Job | Checks |
+|---|---|
+| Backend | `ruff` lint and format, `pytest` (no Gemini calls), migrations apply to a fresh database, `alembic check` (no model change without a migration) |
+| Mobile | `npm ci` from the lockfile, ESLint, `tsc --noEmit`, Jest |
+| Docker | `docker-compose.yml` is valid; the deploy image builds, starts and answers `/health` |
+
+Run the same checks locally before pushing with the Lint and Test commands in `CLAUDE.md`.
