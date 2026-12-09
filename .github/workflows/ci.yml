@@ -62,6 +62,9 @@ jobs:
         run: npm ci
       - name: Lint
         run: npm run lint
+      # `expo start` writes this git-ignored file locally; it loads Expo's types (e.g. web `hovered`).
+      - name: Generate Expo type references
+        run: echo '/// <reference types="expo/types" />' > expo-env.d.ts
       - name: Types
         run: npx tsc --noEmit
       - name: Tests
