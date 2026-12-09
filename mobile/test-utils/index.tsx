@@ -6,7 +6,7 @@ import { ToastProvider } from '@/components/Toast';
 
 import type { Task } from '@/types/api';
 
-type Call = { method: string; url: string; body: unknown };
+type Call = { method: string; url: string; body: unknown; headers: Record<string, string> };
 type Reply = { status?: number; body?: unknown } | Error;
 type Handler = (call: Call) => Reply;
 
@@ -18,6 +18,7 @@ export function mockFetch(handler: Handler): Call[] {
       method: init?.method ?? 'GET',
       url,
       body: init?.body ? JSON.parse(String(init.body)) : undefined,
+      headers: (init?.headers ?? {}) as Record<string, string>,
     };
     calls.push(call);
     const reply = handler(call);
