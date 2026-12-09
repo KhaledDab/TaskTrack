@@ -22,11 +22,44 @@ cd mobile && npm install
 ```
 
 ## Run
+### One command (Docker)
+Before the first run: start Docker Desktop, finish the Setup steps above, and run `npm install` in `mobile/`.
+
+**Start** from the repo root, the folder with `dev.cmd`, not `backend/`:
 ```
-cd backend && uv run uvicorn app.main:app --reload --host 0.0.0.0 --timeout-graceful-shutdown 5
+.\dev
+```
+Press `w` for web, or scan the QR code with Expo Go.
+
+**Stop:**
+```
+Ctrl+C                 # stops Expo
+docker compose down    # stops the backend container
+```
+
+**Other commands:**
+| | |
+|---|---|
+| Backend only | `docker compose up -d --build` |
+| Backend logs | `docker compose logs -f backend` |
+| Is it running? | `docker compose ps`, or open http://localhost:8000/health |
+
+**How it works**
+- `dev.cmd` runs `docker compose up -d --build`, then `npx expo start` in `mobile/`.
+- `docker-compose.yml` builds the backend from `backend/Dockerfile` (the same image as the Railway deploy) and runs migrations on start. It serves on port 8000 with auth off (unless `API_TOKEN` is set in `backend/.env`).
+- It uses your `backend/.env` and the same database file, `backend/data/lifeos.db`, so data is shared with non-Docker runs.
+- `backend/app` is mounted into the container. Saving a backend file reloads the server in about 2 s. The reloader polls for changes, because Windows folders don't send file-change events into containers.
+- Expo runs outside Docker on purpose: Metro can't poll for changes, so app hot reload would stop working inside a container.
+- To use the app on a phone, `mobile/.env` must point at your PC's LAN IP, `EXPO_PUBLIC_API_URL=http://<your PC IP>:8000`. Run `ipconfig` and look at the Wi-Fi adapter.
+
+### Without Docker
+```
+cd backend && uv run uvicorn app.main:app --reload --reload-dir app --host 0.0.0.0 --timeout-graceful-shutdown 1
 cd mobile && npx expo start        # press w for web, or scan the QR code with Expo Go
 ```
 API docs: http://localhost:8000/docs
+
+Speed tip: keep the project out of OneDrive (e.g. `C:\dev\cla`). Syncing `node_modules` and `.venv` slows installs and reloads.
 
 ## Deploy (Railway)
 The backend ships as a Docker image (`backend/Dockerfile`, `backend/railway.json`). It keeps SQLite on a Railway volume so data survives redeploys, runs migrations on every start, refuses to start without an `API_TOKEN` of at least 16 characters, and hides `/docs` in production.
