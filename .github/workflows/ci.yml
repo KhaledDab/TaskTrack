@@ -1,0 +1,92 @@
+# Verifies every push and pull request: lint, types, tests, migrations and the Docker build.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Only the newest run per branch matters; cancel older ones still running.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (lint, tests, migrations)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      # Unit tests never call Gemini; the live tests are skipped by default.
+      DATABASE_URL: sqlite:///./data/ci.db
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install (exactly as locked)
+        run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format
+        run: uv run ruff format --check .
+      - name: Tests
+        run: uv run pytest
+      - name: Migrations apply to a fresh database
+        run: uv run alembic upgrade head
+      - name: Models match migrations (no missing migration)
+        run: uv run alembic check
+
+  mobile:
+    name: Mobile (lint, types, tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install (exactly as locked)
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      # `expo start` writes this git-ignored file locally; it loads Expo's types (e.g. web `hovered`).
+      - name: Generate Expo type references
+        run: echo '/// <reference types="expo/types" />' > expo-env.d.ts
+      - name: Types
+        run: npx tsc --noEmit
+      - name: Tests
+        run: npm test -- --ci
+
+  docker:
+    name: Docker (image builds, compose is valid)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compose file is valid
+        run: docker compose config --quiet
+      - name: Backend image builds
+        run: docker build -t task-track-backend backend
+      - name: Image starts and answers /health
+        run: |
+          docker run -d --name api -p 8000:8000 \
+            -e API_TOKEN=ci-only-token-not-secret-1234 task-track-backend
+          for i in $(seq 1 30); do
+            if curl -fs http://localhost:8000/health; then exit 0; fi
+            sleep 1
+          done
+          docker logs api
+          exit 1
