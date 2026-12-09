@@ -1,0 +1,25 @@
+# Local development backend: `docker compose up` (or `dev` to also start Expo).
+# backend/app is mounted into the container, so code changes reload the server automatically.
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      # Local dev: auth optional, same SQLite file as running the backend without Docker.
+      REQUIRE_AUTH: "false"
+      DATABASE_URL: sqlite:////data/lifeos.db
+      # Windows folders don't send file-change events into containers, so the reloader polls.
+      WATCHFILES_FORCE_POLLING: "true"
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/migrations:/app/migrations
+      - ./backend/data:/data
+    # Watch only app/ (not .venv or data/) and don't wait on open connections, so reloads are quick.
+    command: >
+      sh -c "alembic upgrade head &&
+      exec uvicorn app.main:app --host 0.0.0.0 --port 8000
+      --reload --reload-dir app --timeout-graceful-shutdown 1"
