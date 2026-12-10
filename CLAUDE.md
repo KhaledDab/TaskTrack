@@ -12,21 +12,22 @@ Personal AI task manager for university, shift work, tutoring, side projects and
 | | Backend (`cd backend`) | Mobile (`cd mobile`) |
 |---|---|---|
 | Install | `uv sync` | `npm install` |
-| Run | `uv run uvicorn app.main:app --reload --host 0.0.0.0 --timeout-graceful-shutdown 5` | `npx expo start` (`--web` for browser) |
+| Run | `uv run uvicorn app.main:app --reload --reload-dir app --host 0.0.0.0 --timeout-graceful-shutdown 1` (or `.\dev` from the root: backend in Docker + Expo) | `npx expo start` (`--web` for browser) |
 | Test | `uv run pytest` (`-m live` hits Gemini) | `npm test` |
 | Lint | `uv run ruff check . && uv run ruff format --check .` | `npm run lint && npx tsc --noEmit` |
 | Migrate | `uv run alembic upgrade head` | |
 
 ## Roadmap
-- [ ] **Phase 1: Core** ← CURRENT. Tasks, projects, deadlines, areas, natural-language input. Ends with deploying the backend (Railway or Render) with simple single-user auth; the database must survive redeploys (Railway volume for SQLite, or Postgres).
-- [ ] **Phase 2: Planner.** Daily/weekly plans around shifts and free time, automatic rescheduling.
+- [x] **Phase 1: Core.** Tasks, projects, deadlines, areas, natural-language input, calendar view. Runs locally (no auth needed).
+- [ ] **Phase 2: Planner** ← CURRENT. Daily/weekly plans around shifts and free time, automatic rescheduling.
 - [ ] **Phase 3: Focus Engine.** "What should I work on now?" from free time, deadlines, neglected projects.
 - [ ] **Phase 4: Goals.** Goals → milestones → weekly tasks, with progress.
 - [ ] **Phase 5: Auto-Capture.** Tasks from Gmail and other sources.
 - [ ] **Phase 6: Multi-Agent.** Domain agents coordinated by an orchestrator.
+- [ ] **Phase 7: Deploy.** Backend on Railway (`backend/Dockerfile`, `backend/railway.json`) with a volume at `/data` so the SQLite database survives redeploys, single-user auth via `API_TOKEN` (the deploy image sets `REQUIRE_AUTH=true`). The auth code and Railway config already exist; keep them working, but don't deploy before this phase.
 
 ## Core rules
-1. **One phase at a time.** Work only on the CURRENT phase; don't build later-phase features early (note future needs in the roadmap instead). Keep the MVP simple: no queues, caches or "for later" abstractions; auth and cloud hosting only for the end-of-Phase-1 deploy. When the user confirms a phase is done, update the checkboxes and move CURRENT.
+1. **One phase at a time.** Work only on the CURRENT phase; don't build later-phase features early (note future needs in the roadmap instead). Keep the MVP simple: no queues, caches or "for later" abstractions; cloud hosting and auth belong to Phase 7 (until then everything runs locally, without `API_TOKEN`). When the user confirms a phase is done, update the checkboxes and move CURRENT.
 2. **Every feature ships with tests**, and is done only when tests and lint pass (details in `.claude/rules/testing.md`).
 3. **Update README.md** after every feature.
 4. **Explain every new dependency** before adding it.

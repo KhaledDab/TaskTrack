@@ -1,5 +1,6 @@
 import { Link, useGlobalSearchParams, usePathname, type Href } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useProjects, useTasks } from '@/api/hooks';
@@ -24,6 +25,7 @@ export function Sidebar() {
       <Text style={s.brand}>Task Track</Text>
 
       <Item href="/" label="Today" active={onHome && !filter.area && !filter.projectId} />
+      <Item href="/calendar" label="Calendar" active={pathname === '/calendar'} />
       <Item href="/projects" label="Manage projects" active={pathname === '/projects'} />
 
       <Text style={s.heading}>Areas</Text>
@@ -57,12 +59,17 @@ type ItemProps = { href: Href; label: string; active: boolean; dot?: string; cou
 
 function Item({ href, label, active, dot, count }: ItemProps) {
   const s = useStyles();
+  // Link asChild merges styles by spreading objects, so the child needs one flat style object
+  // (an array or a style function is mangled on web); hover is tracked in state instead.
+  const [hovered, setHovered] = useState(false);
   return (
     <Link href={href} asChild>
       <Pressable
         accessibilityRole="link"
         accessibilityState={{ selected: active }}
-        style={({ hovered }) => [s.item, hovered && s.hovered, active && s.active]}
+        onHoverIn={() => setHovered(true)}
+        onHoverOut={() => setHovered(false)}
+        style={StyleSheet.flatten([s.item, hovered && s.hovered, active && s.active])}
       >
         {dot && <View style={[s.dot, { backgroundColor: dot }]} />}
         <Text style={[s.label, active && s.labelActive]} numberOfLines={1}>

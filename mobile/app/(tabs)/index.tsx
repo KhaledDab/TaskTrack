@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -19,18 +19,9 @@ import {
   parseFilter,
   type SectionKey,
 } from '@/lib/tasks';
+import { useNow } from '@/lib/useNow';
 import { AREA_LABEL, createStyles, useIsWide } from '@/theme';
 import type { Area, Task } from '@/types/api';
-
-/** Ticks every minute so "in 2h" and the greeting stay current. */
-function useNow(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(id);
-  }, []);
-  return now;
-}
 
 export default function TodayScreen() {
   const s = useStyles();
