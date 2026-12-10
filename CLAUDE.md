@@ -12,14 +12,14 @@ Personal AI task manager for university, shift work, tutoring, side projects and
 | | Backend (`cd backend`) | Mobile (`cd mobile`) |
 |---|---|---|
 | Install | `uv sync` | `npm install` |
-| Run | `uv run uvicorn app.main:app --reload --host 0.0.0.0 --timeout-graceful-shutdown 5` | `npx expo start` (`--web` for browser) |
+| Run | `uv run uvicorn app.main:app --reload --reload-dir app --host 0.0.0.0 --timeout-graceful-shutdown 1` (or `.\dev` from the root: backend in Docker + Expo) | `npx expo start` (`--web` for browser) |
 | Test | `uv run pytest` (`-m live` hits Gemini) | `npm test` |
 | Lint | `uv run ruff check . && uv run ruff format --check .` | `npm run lint && npx tsc --noEmit` |
 | Migrate | `uv run alembic upgrade head` | |
 
 ## Roadmap
-- [ ] **Phase 1: Core** ← CURRENT. Tasks, projects, deadlines, areas, natural-language input. Runs locally (no auth needed).
-- [ ] **Phase 2: Planner.** Daily/weekly plans around shifts and free time, automatic rescheduling.
+- [x] **Phase 1: Core.** Tasks, projects, deadlines, areas, natural-language input, calendar view. Runs locally (no auth needed).
+- [ ] **Phase 2: Planner** ← CURRENT. Daily/weekly plans around shifts and free time, automatic rescheduling.
 - [ ] **Phase 3: Focus Engine.** "What should I work on now?" from free time, deadlines, neglected projects.
 - [ ] **Phase 4: Goals.** Goals → milestones → weekly tasks, with progress.
 - [ ] **Phase 5: Auto-Capture.** Tasks from Gmail and other sources.

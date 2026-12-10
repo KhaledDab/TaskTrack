@@ -2,9 +2,10 @@
 
 A personal, AI-powered task manager for university, shift work, tutoring, side projects and personal goals. One Expo app (iOS, Android, web) with a Python API; Google Gemini turns free text in English, Hebrew, Arabic or a mix into tasks.
 
-## Features (Phase 1: Core)
+## Features (Phase 1: Core, done)
 - **Natural-language input**: type "submit OS assignment by Friday 14:00" or "להכין שיעור ביום שישי" and press Enter. While you type, chips show what was understood (area, deadline, priority, project); tap one to correct it before saving. On web, press **N** to jump to the input.
 - **Today screen**: a greeting, today's progress ("2 today · 1 overdue · 3 done"), and tasks grouped into Overdue, Today, Tomorrow, This week, Later, No deadline and Done today. Filter by area instantly with the chips (or the sidebar on wide screens).
+- **Calendar**: a month view (weeks start on Sunday) with a colored dot per area on days that have open deadlines, overdue day numbers in red, and a green ring when everything due that day is done. Tap a day to see its tasks below the calendar and complete, open or swipe them as on Today. Move between months with ‹ ›, jump back with **Today**, and filter by area with the chips.
 - **Tasks**: title, area (study, work, tutoring, projects, personal), priority, deadline, notes. Tap the circle to complete (with a short animation); on a phone, swipe right to complete or left to delete. Add, complete and delete all show a toast with **Undo**.
 - **Projects**: create, archive, delete; each shows its open task count. Tasks mentioning a project name are linked to it.
 - **Deadlines** are stored in UTC and shown in Jerusalem time ("in 2h", "Fri 14:00").

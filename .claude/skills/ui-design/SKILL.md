@@ -25,7 +25,7 @@ Think Things 3, Linear, Todoist: minimal but warm. Code conventions live in `.cl
 - `theme.test` checks WCAG AA contrast for every palette: add new text/background pairs to it.
 
 ## Layout
-- Mobile-first. Narrow: bottom tab bar (Today, Projects). Wide (`useIsWide()`, ≥ `layout.wideBreakpoint`): `Sidebar` (areas, projects) + content column centered at `layout.contentMaxWidth` (720).
+- Mobile-first. Narrow: bottom tab bar (Today, Calendar, Projects). Wide (`useIsWide()`, ≥ `layout.wideBreakpoint`): `Sidebar` (areas, projects) + content column centered at `layout.contentMaxWidth` (720).
 - Screen padding `spacing.lg`; nothing touches screen edges. Group rows in rounded `surface` cards on the `bg` background.
 - Edit/detail screens are pushed on the root stack; tabs live in `app/(tabs)/`.
 
@@ -34,6 +34,11 @@ Think Things 3, Linear, Todoist: minimal but warm. Code conventions live in `.cl
 - Quick-add bar, sticky at the top while scrolling; area filter chips under it (hidden on wide, the sidebar filters there).
 - Sections from `groupTasks`: Overdue / Today / Tomorrow / This week / Later / No deadline / Done today. Empty sections are hidden; Later, No deadline and Done today are collapsible (Done today starts collapsed).
 - Filters come from the URL (`?area=study`, `?project=3`) so the sidebar and chips share them.
+
+## Calendar (`app/(tabs)/calendar.tsx`, `MonthCalendar`)
+- Month grid, weeks start on Sunday; days from nearby months are muted and tapping one switches month. Today has an accent ring, the selected day an accent fill. ‹ › select the 1st of the new month (or today in today's month); after midnight a selection on the old today follows to the new one (`useCalendarSelection`).
+- Under each day number: up to 3 area dots for open tasks (`dayMarker`), a hollow `success` ring when everything due that day is done; a day with overdue tasks shows its number in `colors.danger`.
+- Below the grid: the selected day's tasks as `TaskRow`s (same actions and undo as Today). Area chips filter both. Logic lives in `lib/calendar.ts` (dates are Jerusalem-local).
 
 ## Task item (`TaskRow`)
 - Checkbox: pop animation + success haptic, then the row fades out after `motion.completeDelay` and moves to Done today, with an undo toast.
@@ -58,7 +63,7 @@ Think Things 3, Linear, Todoist: minimal but warm. Code conventions live in `.cl
 - WCAG AA contrast (checked in tests). Every control has `accessibilityRole` and a label when its text isn't descriptive; progress uses `accessibilityRole="progressbar"`; toasts announce politely.
 
 ## Reuse before you build
-`Chip`, `AreaPicker`, `TaskRow`, `SwipeableRow`, `QuickAdd`, `HomeHeader`, `Sidebar`, `TabIcon`, `Toast`, `Skeleton`, `States` (`EmptyState`, `ErrorState`). Pure logic goes in `lib/` (`tasks.ts`, `time.ts`, `quickAdd.ts`) with tests; undoable actions in `api/actions.ts`.
+`Chip`, `AreaPicker`, `TaskRow`, `MonthCalendar`, `SwipeableRow`, `QuickAdd`, `HomeHeader`, `Sidebar`, `TabIcon`, `Toast`, `Skeleton`, `States` (`EmptyState`, `ErrorState`). Pure logic goes in `lib/` (`tasks.ts`, `time.ts`, `calendar.ts`, `quickAdd.ts`) with tests; undoable actions in `api/actions.ts`.
 
 ## Per-screen checklist (before finishing any UI work)
 - [ ] Tokens only: no raw colors, sizes from the scales.
