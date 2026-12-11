@@ -13,6 +13,7 @@ A personal, AI-powered task manager for university, shift work, tutoring, side p
 
 ## Features (Phase 2: Planner, in progress)
 - **Time estimates**: every task has a "time needed" in minutes, which the planner will use to fit tasks into your free time. Gemini suggests one when it reads your note ("study for the exam 2 hours" becomes 2h); with no clue it uses 30 minutes. The quick-add preview shows it as a chip ("~45m") you can tap to change, task rows show it next to the deadline, and the edit screen has quick choices (15m to 3h) plus a box for any value from 1 to 1440 minutes.
+- **Shifts**: a **Shifts** tab lists your upcoming shifts by day, with a summary of the next 7 days ("3 shifts · 24h"). Type them in one line, in any language: "shift tomorrow 8-16", "משמרת מחר 8-16", "shifts Sunday and Tuesday 18-23 at the bar". Enter saves them all, with **Undo**. A shift whose end is before its start (22-06) ends the next day. Tap a shift to change its date, hours or note; **Add a shift manually** opens the same form. On a phone, swipe left to delete (with undo). The planner will treat shifts as busy time.
 
 
 ## Local setup

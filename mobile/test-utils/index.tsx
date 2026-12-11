@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ToastProvider } from '@/components/Toast';
 
-import type { Task } from '@/types/api';
+import type { Shift, Task } from '@/types/api';
 
 type Call = { method: string; url: string; body: unknown; headers: Record<string, string> };
 type Reply = { status?: number; body?: unknown } | Error;
@@ -71,6 +71,18 @@ export function makeTask(overrides: Partial<Task> = {}): Task {
     project_id: null,
     created_at: '2026-12-01T10:00:00Z',
     completed_at: null,
+    ...overrides,
+  };
+}
+
+/** Dec 8 2026, 08:00-16:00 in Jerusalem (UTC+2). */
+export function makeShift(overrides: Partial<Shift> = {}): Shift {
+  return {
+    id: 1,
+    starts_at: '2026-12-08T06:00:00Z',
+    ends_at: '2026-12-08T14:00:00Z',
+    note: null,
+    created_at: '2026-12-01T10:00:00Z',
     ...overrides,
   };
 }

@@ -40,6 +40,7 @@ export default function RootLayout() {
           >
             <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Task Track' }} />
             <Stack.Screen name="task/[id]" options={{ title: 'Task' }} />
+            <Stack.Screen name="shift/[id]" options={{ title: 'Shift' }} />
           </Stack>
         </ToastProvider>
       </ThemeProvider>

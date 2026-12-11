@@ -13,3 +13,7 @@ class AIUnavailableError(Exception):
 
 class AIRefusedError(Exception):
     """The AI model declined to process the input."""
+
+
+class InvalidInputError(Exception):
+    """The request is well-formed but breaks a rule (e.g. a shift ending before it starts)."""

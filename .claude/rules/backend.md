@@ -12,7 +12,7 @@ backend/app/
   services/    # business logic
   models/      # SQLAlchemy models + enums
   schemas/     # Pydantic request/response models
-  ai/          # Gemini client, prompts, parsers
+  ai/          # gemini.py (client + shared call), prompts.py, task_parser.py, shift_parser.py
   config.py    # settings from .env
   db.py        # engine, session, UTCDateTime column type
   errors.py    # domain errors

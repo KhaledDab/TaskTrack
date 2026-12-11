@@ -2,9 +2,19 @@ import { View, type ColorValue } from 'react-native';
 
 import { createStyles } from '@/theme';
 
-/** Small drawn tab icons (no icon font needed): a "today" ring, a calendar page, stacked "projects". */
-export function TabIcon({ name, color }: { name: 'today' | 'calendar' | 'projects'; color: ColorValue }) {
+type Name = 'today' | 'calendar' | 'shifts' | 'projects';
+
+/** Small drawn tab icons (no icon font): a "today" ring, a calendar page, a clock, stacked "projects". */
+export function TabIcon({ name, color }: { name: Name; color: ColorValue }) {
   const s = useStyles();
+  if (name === 'shifts') {
+    return (
+      <View style={[s.ring, { borderColor: color }]}>
+        <View style={[s.handUp, { backgroundColor: color }]} />
+        <View style={[s.handSide, { backgroundColor: color }]} />
+      </View>
+    );
+  }
   if (name === 'calendar') {
     return (
       <View style={[s.page, { borderColor: color }]}>
@@ -42,6 +52,9 @@ const useStyles = createStyles((t) => ({
     justifyContent: 'center',
   },
   core: { width: 8, height: 8, borderRadius: t.radius.pill },
+  // Clock hands from the centre of the 22px ring (18px inside the border): 12 and 3 o'clock.
+  handUp: { position: 'absolute', width: 2, height: 7, top: 2, start: 8, borderRadius: 1 },
+  handSide: { position: 'absolute', width: 6, height: 2, top: 8, start: 9, borderRadius: 1 },
   page: { width: 22, height: 21, borderWidth: 2, borderRadius: 4, overflow: 'hidden' },
   pageTop: { height: 5 },
   pageDots: { flexDirection: 'row', gap: 3, padding: 3 },

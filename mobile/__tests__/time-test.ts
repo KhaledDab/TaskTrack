@@ -1,8 +1,11 @@
 import {
+  addDays,
   dueBucket,
+  formatDay,
   formatDue,
   formatLongDate,
   formatRelativeDue,
+  formatTime,
   fromLocalInput,
   greeting,
   localDateAfter,
@@ -126,5 +129,27 @@ describe('greeting and date', () => {
   it('adds local days across month and DST boundaries', () => {
     expect(localDateAfter(new Date('2026-12-30T22:30:00Z'), 2)).toBe('2027-01-02');
     expect(localDateAfter(new Date('2027-03-25T12:00:00Z'), 1)).toBe('2027-03-26');
+  });
+});
+
+describe('formatDay, formatTime and addDays', () => {
+  const now = new Date('2026-12-07T19:30:00Z'); // Monday 21:30 in Jerusalem
+
+  it('labels days by the Jerusalem calendar', () => {
+    expect(formatDay('2026-12-07T21:59:00Z', now)).toBe('Today');
+    expect(formatDay('2026-12-07T22:00:00Z', now)).toBe('Tomorrow'); // midnight local
+    expect(formatDay('2026-12-06T10:00:00Z', now)).toBe('Yesterday');
+    expect(formatDay('2026-12-10T10:00:00Z', now)).toBe('Thu');
+    expect(formatDay('2026-12-20T10:00:00Z', now)).toBe('Sun 20 Dec');
+  });
+
+  it('gives local wall-clock times in winter and summer', () => {
+    expect(formatTime('2026-12-08T06:00:00Z')).toBe('08:00');
+    expect(formatTime('2027-07-01T06:00:00Z')).toBe('09:00');
+  });
+
+  it('adds calendar days across month and year ends', () => {
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDays('2027-02-28', 1)).toBe('2027-03-01');
   });
 });

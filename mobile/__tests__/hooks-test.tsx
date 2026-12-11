@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
-import { keys, useCreateTask, useParseTask, useTasks } from '@/api/hooks';
-import { createWrapper, makeTask, mockFetch } from '@/test-utils';
+import { keys, useCreateTask, useParseShifts, useParseTask, useShifts, useTasks } from '@/api/hooks';
+import { createWrapper, makeShift, makeTask, mockFetch } from '@/test-utils';
 
 it('useTasks fetches with filters', async () => {
   const calls = mockFetch(() => ({ body: [makeTask()] }));
@@ -80,4 +80,32 @@ it('useCreateTask adds the optimistic task only to unfiltered lists', async () =
     expect.objectContaining({ title: 'x', estimated_minutes: 30 }),
   ]);
   expect(queryClient.getQueryData(keys.taskList({ area: 'work' }))).toEqual([]);
+});
+
+it('useShifts asks for shifts from a start time and hides pending deletes', async () => {
+  const calls = mockFetch(() => ({ body: [makeShift({ id: 1 }), makeShift({ id: 2 })] }));
+  const { Wrapper, queryClient } = createWrapper();
+  queryClient.setQueryData(keys.pendingDeletes('shifts'), [2]);
+
+  const { result } = await renderHook(() => useShifts('2026-12-07T22:00:00.000Z'), { wrapper: Wrapper });
+
+  await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  expect(calls[0].url).toMatch(/\/shifts\?start=2026-12-07T22%3A00%3A00\.000Z$/);
+  expect(result.current.data?.map((s) => s.id)).toEqual([1]);
+});
+
+it('useParseShifts posts the text and returns the drafts', async () => {
+  const drafts = [{ starts_at: '2026-12-08T06:00:00Z', ends_at: '2026-12-08T14:00:00Z', note: null }];
+  const calls = mockFetch(() => ({ body: drafts }));
+  const { Wrapper } = createWrapper();
+
+  const { result } = await renderHook(() => useParseShifts(), { wrapper: Wrapper });
+  let returned: unknown;
+  await act(async () => {
+    returned = await result.current.mutateAsync('משמרת מחר 8-16');
+  });
+
+  expect(calls[0]).toMatchObject({ method: 'POST', body: { text: 'משמרת מחר 8-16' } });
+  expect(calls[0].url).toMatch(/\/shifts\/parse$/);
+  expect(returned).toEqual(drafts);
 });

@@ -85,6 +85,13 @@ export function isSameLocalDay(a: Date, b: Date): boolean {
   return dayNumber(a) === dayNumber(b);
 }
 
+/** Calendar date (YYYY-MM-DD) `days` after a YYYY-MM-DD date. */
+export function addDays(date: string, days: number): string {
+  const [year, month, day] = date.split('-').map(Number);
+  const d = new Date(Date.UTC(year, month - 1, day + days));
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+}
+
 /** Local date (YYYY-MM-DD) `days` after the local date of `now`. */
 export function localDateAfter(now: Date, days: number): string {
   const p = localParts(now);
@@ -109,20 +116,27 @@ const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   month: 'short',
 });
 
+/** Day label for an instant: "Today", "Tomorrow", "Yesterday", "Fri" (this week), else "Mon 4 Jan". */
+export function formatDay(iso: string, now: Date): string {
+  const date = new Date(iso);
+  const days = dayNumber(date) - dayNumber(now);
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  if (days === -1) return 'Yesterday';
+  if (days > 1 && days < 7) return weekdayFormatter.format(date);
+  return dateFormatter.format(date);
+}
+
+/** Local wall-clock time "HH:MM" of a UTC ISO string. */
+export function formatTime(iso: string): string {
+  return timeFormatter.format(new Date(iso));
+}
+
 /** Short label like "Today 14:00", "Tomorrow", "Fri", "Mon 4 Jan 09:30" in the user's timezone. */
 export function formatDue(dueAt: string, now: Date): string {
-  const due = new Date(dueAt);
-  const time = timeFormatter.format(due);
+  const time = formatTime(dueAt);
   const timeSuffix = time === '23:59' ? '' : ` ${time}`;
-  const days = dayNumber(due) - dayNumber(now);
-
-  let day: string;
-  if (days === 0) day = 'Today';
-  else if (days === 1) day = 'Tomorrow';
-  else if (days === -1) day = 'Yesterday';
-  else if (days > 1 && days < 7) day = weekdayFormatter.format(due);
-  else day = dateFormatter.format(due);
-  return `${day}${timeSuffix}`;
+  return `${formatDay(dueAt, now)}${timeSuffix}`;
 }
 
 /**
