@@ -58,4 +58,19 @@ export type Project = {
 export type ProjectCreate = { name: string; area: Area };
 export type ProjectUpdate = Partial<ProjectCreate> & { archived?: boolean };
 
+/** A block of paid work. Times are ISO 8601 UTC; a shift may run past midnight. */
+export type Shift = {
+  id: number;
+  starts_at: string;
+  ends_at: string;
+  note: string | null;
+  created_at: string;
+};
+
+export type ShiftCreate = { starts_at: string; ends_at: string; note?: string | null };
+export type ShiftUpdate = Partial<ShiftCreate>;
+
+/** An unsaved shift parsed from free text by POST /shifts/parse. */
+export type ShiftDraft = { starts_at: string; ends_at: string; note: string | null };
+
 export type TaskFilters = { status?: TaskStatus; area?: Area; project_id?: number };

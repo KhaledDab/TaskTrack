@@ -25,7 +25,7 @@ Think Things 3, Linear, Todoist: minimal but warm. Code conventions live in `.cl
 - `theme.test` checks WCAG AA contrast for every palette: add new text/background pairs to it.
 
 ## Layout
-- Mobile-first. Narrow: bottom tab bar (Today, Calendar, Projects). Wide (`useIsWide()`, ≥ `layout.wideBreakpoint`): `Sidebar` (areas, projects) + content column centered at `layout.contentMaxWidth` (720).
+- Mobile-first. Narrow: bottom tab bar (Today, Calendar, Shifts, Projects). Wide (`useIsWide()`, ≥ `layout.wideBreakpoint`): `Sidebar` (areas, projects) + content column centered at `layout.contentMaxWidth` (720).
 - Screen padding `spacing.lg`; nothing touches screen edges. Group rows in rounded `surface` cards on the `bg` background.
 - Edit/detail screens are pushed on the root stack; tabs live in `app/(tabs)/`.
 
@@ -45,6 +45,12 @@ Think Things 3, Linear, Todoist: minimal but warm. Code conventions live in `.cl
 - Title, area dot, project or area label, relative deadline (`formatRelativeDue`: "in 2h", "Fri 14:00"), time needed (`formatDuration`: "45m", "1h 30m"); overdue in `colors.danger`.
 - Priority is a colored edge at the start of the row (high only), never "!!" text; it is also in the screen-reader label.
 - Tap opens `task/[id]`. Native swipe (`SwipeableRow`): right = complete, left = delete (undo toast). The same actions are `accessibilityActions` for screen readers.
+
+## Shifts (`app/(tabs)/shifts.tsx`, `ShiftRow`, `ShiftQuickAdd`)
+- Upcoming shifts from the start of today, grouped by local day ("Tomorrow", "Wed", "Sun 20 Dec") in `surface` cards; a muted week summary on top ("2 shifts · 12h 30m in the next 7 days").
+- `ShiftQuickAdd`: one line, Enter parses and saves every shift at once (all or nothing) with an undo toast; no preview chips (a tap on the shift fixes it).
+- `ShiftRow`: bold tabular time range ("22:00–06:00 +1" when it ends the next day), length and note; a work-colored bar at the start; "Now" in accent while in progress. Tap opens `shift/[id]` (also `shift/new?date=` for manual add); swipe left = delete with undo.
+- Logic in `lib/shifts.ts`: an end at or before the start is the next day.
 
 ## Quick add (`QuickAdd`)
 - While typing, a debounced parse shows preview chips under the input: area, date/time, time needed ("~45m", presets from `DURATION_PRESETS`), priority, project. Tapping a chip opens inline options to correct it; corrections survive re-parses.

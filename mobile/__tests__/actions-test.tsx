@@ -1,9 +1,9 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react-native';
 import { Pressable, Text } from 'react-native';
 
-import { useTaskActions } from '@/api/actions';
+import { useShiftActions, useTaskActions } from '@/api/actions';
 import { keys } from '@/api/hooks';
-import { createWrapper, makeTask, mockFetch } from '@/test-utils';
+import { createWrapper, makeShift, makeTask, mockFetch } from '@/test-utils';
 import type { Task } from '@/types/api';
 
 afterEach(() => jest.useRealTimers());
@@ -107,4 +107,46 @@ it('create adds optimistically and offers undo, which deletes the new task', asy
   await fireEvent.press(screen.getByText('Undo'));
   await waitFor(() => expect(calls[1]).toMatchObject({ method: 'DELETE' }));
   expect(calls[1].url).toMatch(/\/tasks\/42$/);
+});
+
+describe('shift remove', () => {
+  async function setupShift(run: (actions: ReturnType<typeof useShiftActions>) => void) {
+    const { Wrapper, queryClient } = createWrapper();
+    function Harness() {
+      const actions = useShiftActions();
+      return (
+        <Pressable onPress={() => run(actions)}>
+          <Text>go</Text>
+        </Pressable>
+      );
+    }
+    await render(<Harness />, { wrapper: Wrapper });
+    await fireEvent.press(screen.getByText('go'));
+    return () => queryClient.getQueryData<number[]>(keys.pendingDeletes('shifts')) ?? [];
+  }
+
+  it('hides the shift and deletes only when the toast closes', async () => {
+    jest.useFakeTimers();
+    const calls = mockFetch(({ method }) => (method === 'GET' ? { body: [] } : { status: 204 }));
+    const hidden = await setupShift((a) => a.remove(makeShift({ id: 9 })));
+
+    expect(hidden()).toEqual([9]);
+    expect(screen.getByText(/^Deleted shift .* 08:00$/)).toBeTruthy();
+    expect(calls).toHaveLength(0);
+
+    await act(async () => {
+      jest.advanceTimersByTime(5000);
+    });
+    expect(calls[0]).toMatchObject({ method: 'DELETE' });
+    expect(calls[0].url).toMatch(/\/shifts\/9$/);
+  });
+
+  it('undo keeps the shift', async () => {
+    const calls = mockFetch(() => ({ status: 204 }));
+    const hidden = await setupShift((a) => a.remove(makeShift({ id: 9 })));
+
+    await fireEvent.press(screen.getByText('Undo'));
+    expect(hidden()).toEqual([]);
+    expect(calls.filter((c) => c.method === 'DELETE')).toHaveLength(0);
+  });
 });

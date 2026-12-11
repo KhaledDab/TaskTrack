@@ -7,10 +7,10 @@ paths:
 ## Layout
 ```
 mobile/
-  app/         # Expo Router: _layout.tsx (stack), (tabs)/ (index = Today, calendar, projects), task/[id]
+  app/         # Expo Router: _layout.tsx (stack), (tabs)/ (index = Today, calendar, shifts, projects), task/[id], shift/[id]
   components/  # reusable UI (catalog in .claude/skills/ui-design)
   api/         # client.ts (fetch + ApiError), hooks.ts (TanStack Query), actions.ts (undoable actions)
-  lib/         # pure logic: time.ts, duration.ts, tasks.ts, calendar.ts, taskForm.ts, quickAdd.ts, haptics.ts, useNow.ts, useCalendarSelection.ts
+  lib/         # pure logic: time.ts, duration.ts, shifts.ts, tasks.ts, calendar.ts, taskForm.ts, quickAdd.ts, haptics.ts, useNow.ts, useCalendarSelection.ts
   theme/       # tokens.ts (design tokens) and index.ts (useTheme, createStyles)
   types/       # api.ts mirrors backend/app/schemas
 ```

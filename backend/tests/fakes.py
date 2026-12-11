@@ -3,7 +3,9 @@ from types import SimpleNamespace
 from typing import Any
 
 from google.genai import types
+from pydantic import BaseModel
 
+from app.ai.shift_parser import ParsedShift, ParsedShifts
 from app.ai.task_parser import ParsedTask
 from app.models.enums import Area
 
@@ -23,7 +25,7 @@ class FakeModels:
     `raw_text` instead to return arbitrary (e.g. invalid) text.
     """
 
-    output: ParsedTask | None = None
+    output: BaseModel | None = None
     raw_text: str | None = None
     finish_reason: types.FinishReason = types.FinishReason.STOP
     block_reason: types.BlockedReason | None = None
@@ -78,3 +80,18 @@ def parsed(**overrides: Any) -> ParsedTask:
     }
     values.update(overrides)
     return ParsedTask(**values)
+
+
+def shift(**overrides: Any) -> ParsedShift:
+    values: dict[str, Any] = {
+        "date": "2026-12-08",
+        "start_time": "08:00",
+        "end_time": "16:00",
+        "note": None,
+    }
+    values.update(overrides)
+    return ParsedShift(**values)
+
+
+def shifts(*items: ParsedShift) -> ParsedShifts:
+    return ParsedShifts(shifts=list(items))

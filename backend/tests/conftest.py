@@ -29,11 +29,19 @@ def fake_models():
 
 
 @pytest.fixture
-def client(db, fake_models):
+def fake_shift_models():
+    from tests.fakes import FakeModels, shifts
+
+    return FakeModels(output=shifts())
+
+
+@pytest.fixture
+def client(db, fake_models, fake_shift_models):
     from datetime import UTC, datetime
 
     from fastapi.testclient import TestClient
 
+    from app.ai.shift_parser import ShiftParser, get_shift_parser
     from app.ai.task_parser import TaskParser, get_task_parser
     from app.api.deps import get_api_token, get_now
     from app.db import get_db
@@ -43,6 +51,9 @@ def client(db, fake_models):
     app.dependency_overrides[get_db] = lambda: db
     app.dependency_overrides[get_task_parser] = lambda: TaskParser(
         fake_client(fake_models), "test-model"
+    )
+    app.dependency_overrides[get_shift_parser] = lambda: ShiftParser(
+        fake_client(fake_shift_models), "test-model"
     )
     # Auth off by default so a local API_TOKEN in .env never leaks into tests.
     app.dependency_overrides[get_api_token] = lambda: None

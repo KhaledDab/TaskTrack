@@ -2,12 +2,13 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 
 import { request } from '@/api/client';
-import { keys, useCreateTask, useUpdateTask } from '@/api/hooks';
+import { keys, useCreateShift, useCreateTask, useUpdateTask, type DeleteKind } from '@/api/hooks';
 import { useToast } from '@/components/Toast';
 import { haptics } from '@/lib/haptics';
-import type { Project, Task, TaskCreate } from '@/types/api';
+import { formatDay, formatTime } from '@/lib/time';
+import type { Project, Shift, ShiftCreate, Task, TaskCreate } from '@/types/api';
 
-type Kind = 'tasks' | 'projects';
+type Kind = DeleteKind;
 
 /** Hides an id until its delete settles (see usePendingDeletes). */
 function usePending() {
@@ -170,4 +171,65 @@ export function useProjectActions() {
     }),
     [fail, hide, pending, refresh, toast],
   );
+}
+
+const shiftLabel = (shift: Shift) => `${formatDay(shift.starts_at, new Date())} ${formatTime(shift.starts_at)}`;
+
+/**
+ * Shift actions with undo. `createMany` saves parsed shifts in order (one toast for all);
+ * deletes are deferred like tasks.
+ */
+export function useShiftActions() {
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const createShift = useCreateShift();
+  const pending = usePending();
+
+  const refresh = useCallback(() => queryClient.invalidateQueries({ queryKey: keys.shifts }), [queryClient]);
+
+  const sendDelete = useCallback(
+    (ids: number[]) =>
+      Promise.all(ids.map((id) => request<void>('DELETE', `/shifts/${id}`)))
+        .catch(() => toast.show({ message: 'Could not delete the shift. It is back in your list.' }))
+        .then(refresh)
+        .finally(() => ids.forEach((id) => pending.remove('shifts', id))),
+    [pending, refresh, toast],
+  );
+
+  const createMany = useCallback(
+    async (data: ShiftCreate[]) => {
+      const created: Shift[] = [];
+      try {
+        for (const item of data) created.push(await createShift.mutateAsync(item));
+      } catch (error) {
+        // Keep the batch all-or-nothing: remove the ones already saved.
+        if (created.length) void sendDelete(created.map((s) => s.id));
+        throw error;
+      }
+      haptics.tap();
+      toast.show({
+        message: created.length === 1 ? `Added shift ${shiftLabel(created[0])}` : `Added ${created.length} shifts`,
+        actionLabel: 'Undo',
+        onAction: () => void sendDelete(created.map((s) => s.id)),
+      });
+      return created;
+    },
+    [createShift, sendDelete, toast],
+  );
+
+  const remove = useCallback(
+    (shift: Shift) => {
+      pending.add('shifts', shift.id);
+      haptics.warning();
+      toast.show({
+        message: `Deleted shift ${shiftLabel(shift)}`,
+        actionLabel: 'Undo',
+        onAction: () => pending.remove('shifts', shift.id),
+        onDismiss: () => void sendDelete([shift.id]),
+      });
+    },
+    [pending, sendDelete, toast],
+  );
+
+  return useMemo(() => ({ createMany, remove }), [createMany, remove]);
 }

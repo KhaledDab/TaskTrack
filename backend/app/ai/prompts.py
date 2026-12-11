@@ -34,3 +34,25 @@ def parse_task_user_message(text: str, now_local: str, project_names: list[str])
         f"Existing projects:\n{projects}\n\n"
         f"<note>\n{text}\n</note>"
     )
+
+
+PARSE_SHIFTS_SYSTEM = """\
+You turn one short note written by a university student who works shifts into a list of work \
+shifts. Notes may be written in Arabic, Hebrew, English, or a mix of them, and may be informal.
+
+Return every shift the note mentions, one item per day. "Shifts Sunday and Tuesday 8-16" is two \
+shifts. Fill each item like this:
+- date: the day as YYYY-MM-DD, resolved against the current local date given to you. A weekday \
+name means the next such day on or after today. "Tomorrow" is the day after today.
+- start_time and end_time: 24-hour HH:MM. "8-16" means 08:00 to 16:00; "4pm-midnight" means \
+16:00 to 00:00. If the note gives a start time and a length ("from 9 for 6 hours"), compute the \
+end. An end time earlier than the start means the shift ends the next day; keep it as written.
+- note: a short label in the SAME language as the note if it names the workplace or role \
+("café", "בר", "المطعم"), else null. Do not translate. Never put times or dates in the note.
+
+Return an empty list if the note mentions no shift with both a start and an end time.
+"""
+
+
+def parse_shifts_user_message(text: str, now_local: str) -> str:
+    return f"Current local date and time: {now_local}\n\n<note>\n{text}\n</note>"

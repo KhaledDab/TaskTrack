@@ -7,6 +7,10 @@ import type {
   Project,
   ProjectCreate,
   ProjectUpdate,
+  Shift,
+  ShiftCreate,
+  ShiftDraft,
+  ShiftUpdate,
   Task,
   TaskCreate,
   TaskDraft,
@@ -20,14 +24,19 @@ export const keys = {
   taskList: (filters: TaskFilters) => ['tasks', 'list', filters] as const,
   task: (id: number) => ['tasks', 'detail', id] as const,
   projects: ['projects'] as const,
+  shifts: ['shifts'] as const,
+  shiftList: (start: string | undefined) => ['shifts', 'list', start ?? null] as const,
+  shift: (id: number) => ['shifts', 'detail', id] as const,
   /** Ids whose delete is waiting for its undo toast to close. Client-only, never fetched. */
-  pendingDeletes: (kind: 'tasks' | 'projects') => ['pendingDeletes', kind] as const,
+  pendingDeletes: (kind: DeleteKind) => ['pendingDeletes', kind] as const,
 };
+
+export type DeleteKind = 'tasks' | 'projects' | 'shifts';
 
 const NONE: number[] = [];
 
 /** Ids hidden because their delete is pending; survives refetches, unlike a cache edit. */
-export function usePendingDeletes(kind: 'tasks' | 'projects'): number[] {
+export function usePendingDeletes(kind: DeleteKind): number[] {
   return useQuery({
     queryKey: keys.pendingDeletes(kind),
     queryFn: () => NONE,
@@ -189,5 +198,50 @@ export function useDeleteProject() {
   return useMutation({
     mutationFn: (id: number) => request<void>('DELETE', `/projects/${id}`),
     onSuccess: invalidate,
+  });
+}
+
+/** Shifts that end after `start` (ISO UTC), earliest first; all shifts when omitted. */
+export function useShifts(start?: string) {
+  const hidden = usePendingDeletes('shifts');
+  return useQuery({
+    queryKey: keys.shiftList(start),
+    queryFn: () => request<Shift[]>('GET', '/shifts', { query: start ? { start } : {} }),
+    select: useCallback(
+      (shifts: Shift[]) => (hidden.length ? shifts.filter((s) => !hidden.includes(s.id)) : shifts),
+      [hidden],
+    ),
+  });
+}
+
+export function useShift(id: number, enabled = true) {
+  return useQuery({
+    queryKey: keys.shift(id),
+    queryFn: () => request<Shift>('GET', `/shifts/${id}`),
+    enabled,
+  });
+}
+
+/** Parses free text into unsaved shifts. Nothing is saved. */
+export function useParseShifts() {
+  return useMutation({
+    mutationFn: (text: string) => request<ShiftDraft[]>('POST', '/shifts/parse', { body: { text } }),
+  });
+}
+
+export function useCreateShift() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: ShiftCreate) => request<Shift>('POST', '/shifts', { body: data }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: keys.shifts }),
+  });
+}
+
+export function useUpdateShift() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...data }: ShiftUpdate & { id: number }) =>
+      request<Shift>('PATCH', `/shifts/${id}`, { body: data }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: keys.shifts }),
   });
 }

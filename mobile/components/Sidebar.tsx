@@ -26,6 +26,7 @@ export function Sidebar() {
 
       <Item href="/" label="Today" active={onHome && !filter.area && !filter.projectId} />
       <Item href="/calendar" label="Calendar" active={pathname === '/calendar'} />
+      <Item href="/shifts" label="Shifts" active={pathname === '/shifts'} />
       <Item href="/projects" label="Manage projects" active={pathname === '/projects'} />
 
       <Text style={s.heading}>Areas</Text>
