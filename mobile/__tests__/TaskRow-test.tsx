@@ -14,6 +14,7 @@ it('shows title, project and a relative deadline, and opens on tap', async () =>
 
   expect(screen.getByText('Algorithms')).toBeTruthy();
   expect(screen.getByText('in 2h')).toBeTruthy();
+  expect(screen.getByText('30m')).toBeTruthy();
 
   await fireEvent.press(screen.getByText('Read chapter 3'));
   expect(onPress).toHaveBeenCalledWith(task);
@@ -49,7 +50,13 @@ it('reopens a done task immediately', async () => {
 it('marks high priority with an edge and in the label, never with "!!" text', async () => {
   await render(
     <TaskRow
-      task={makeTask({ title: 'Pay rent', area: 'personal', priority: 'high', due_at: '2026-12-06T08:00:00Z' })}
+      task={makeTask({
+        title: 'Pay rent',
+        area: 'personal',
+        priority: 'high',
+        due_at: '2026-12-06T08:00:00Z',
+        estimated_minutes: 90,
+      })}
       now={now}
       onToggle={jest.fn()}
       onPress={jest.fn()}
@@ -57,8 +64,9 @@ it('marks high priority with an edge and in the label, never with "!!" text', as
   );
   expect(screen.getByText('Pay rent')).toBeTruthy();
   expect(screen.getByText('Personal')).toBeTruthy();
+  expect(screen.getByText('1h 30m')).toBeTruthy();
   expect(screen.getByTestId('priority-high')).toBeTruthy();
-  expect(screen.getByLabelText('Pay rent, Personal, overdue, Yesterday 10:00, high priority')).toBeTruthy();
+  expect(screen.getByLabelText('Pay rent, Personal, overdue, Yesterday 10:00, takes about 1 hour 30 minutes, high priority')).toBeTruthy();
 });
 
 it('offers complete and delete as screen-reader actions', async () => {

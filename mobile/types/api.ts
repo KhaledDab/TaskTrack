@@ -17,6 +17,8 @@ export type Task = {
   priority: Priority;
   status: TaskStatus;
   due_at: string | null;
+  /** How long the task should take (1-1440). */
+  estimated_minutes: number;
   project_id: number | null;
   created_at: string;
   completed_at: string | null;
@@ -28,6 +30,7 @@ export type TaskCreate = {
   area: Area;
   priority?: Priority;
   due_at?: string | null;
+  estimated_minutes?: number;
   project_id?: number | null;
 };
 
@@ -39,6 +42,7 @@ export type TaskDraft = {
   area: Area;
   priority: Priority;
   due_at: string | null;
+  estimated_minutes: number;
   project_id: number | null;
 };
 

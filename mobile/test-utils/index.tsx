@@ -67,6 +67,7 @@ export function makeTask(overrides: Partial<Task> = {}): Task {
     priority: 'medium',
     status: 'todo',
     due_at: null,
+    estimated_minutes: 30,
     project_id: null,
     created_at: '2026-12-01T10:00:00Z',
     completed_at: null,

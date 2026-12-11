@@ -73,6 +73,7 @@ def parsed(**overrides: Any) -> ParsedTask:
         "priority": "medium",
         "due_date": None,
         "due_time": None,
+        "estimated_minutes": None,
         "project_name": None,
     }
     values.update(overrides)

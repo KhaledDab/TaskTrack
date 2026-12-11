@@ -1,3 +1,4 @@
+import { MAX_ESTIMATED_MINUTES, parseMinutes } from '@/lib/duration';
 import { fromLocalInput, toLocalInput } from '@/lib/time';
 import type { Area, Priority, Task, TaskUpdate } from '@/types/api';
 
@@ -10,6 +11,7 @@ export type TaskForm = {
   projectId: number | null;
   dueDate: string; // YYYY-MM-DD or ''
   dueTime: string; // HH:MM or '' (end of day)
+  estimatedMinutes: string; // whole minutes, as typed
 };
 
 export function taskToForm(task: Task): TaskForm {
@@ -22,6 +24,7 @@ export function taskToForm(task: Task): TaskForm {
     projectId: task.project_id,
     dueDate: local?.date ?? '',
     dueTime: local && local.time !== '23:59' ? local.time : '',
+    estimatedMinutes: String(task.estimated_minutes),
   };
 }
 
@@ -39,6 +42,11 @@ export function formToUpdate(form: TaskForm): FormResult {
     return { ok: false, error: 'Add a date for the time' };
   }
 
+  const estimatedMinutes = parseMinutes(form.estimatedMinutes);
+  if (estimatedMinutes === null) {
+    return { ok: false, error: `Time needed must be 1 to ${MAX_ESTIMATED_MINUTES} minutes` };
+  }
+
   return {
     ok: true,
     update: {
@@ -48,6 +56,7 @@ export function formToUpdate(form: TaskForm): FormResult {
       priority: form.priority,
       project_id: form.projectId,
       due_at: dueAt,
+      estimated_minutes: estimatedMinutes,
     },
   };
 }

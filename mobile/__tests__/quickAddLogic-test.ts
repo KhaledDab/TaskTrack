@@ -6,6 +6,7 @@ const draft: TaskDraft = {
   area: 'tutoring',
   priority: 'medium',
   due_at: '2026-12-11T12:00:00Z',
+  estimated_minutes: 60,
   project_id: 4,
 };
 

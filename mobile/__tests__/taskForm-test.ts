@@ -9,6 +9,7 @@ const base: TaskForm = {
   projectId: null,
   dueDate: '',
   dueTime: '',
+  estimatedMinutes: '30',
 };
 
 describe('taskToForm', () => {
@@ -21,6 +22,10 @@ describe('taskToForm', () => {
       dueDate: '2026-12-11',
       dueTime: '',
     });
+  });
+
+  it('shows the estimate as editable text', () => {
+    expect(taskToForm(makeTask({ estimated_minutes: 90 })).estimatedMinutes).toBe('90');
   });
 
   it('handles missing deadline and notes', () => {
@@ -40,8 +45,14 @@ describe('formToUpdate', () => {
         priority: 'medium',
         project_id: null,
         due_at: '2026-12-11T12:00:00.000Z',
+        estimated_minutes: 30,
       },
     });
+  });
+
+  it('trims a typed estimate', () => {
+    const result = formToUpdate({ ...base, estimatedMinutes: ' 75 ' });
+    expect(result.ok && result.update.estimated_minutes).toBe(75);
   });
 
   it('clears the deadline when the date is empty', () => {
@@ -54,6 +65,10 @@ describe('formToUpdate', () => {
     [{ dueDate: '2026-02-30' }, 'Use date YYYY-MM-DD and time HH:MM'],
     [{ dueDate: '2026-12-11', dueTime: '7pm' }, 'Use date YYYY-MM-DD and time HH:MM'],
     [{ dueTime: '10:00' }, 'Add a date for the time'],
+    [{ estimatedMinutes: '' }, 'Time needed must be 1 to 1440 minutes'],
+    [{ estimatedMinutes: '0' }, 'Time needed must be 1 to 1440 minutes'],
+    [{ estimatedMinutes: '1441' }, 'Time needed must be 1 to 1440 minutes'],
+    [{ estimatedMinutes: '1.5' }, 'Time needed must be 1 to 1440 minutes'],
   ])('rejects %p', (overrides, error) => {
     expect(formToUpdate({ ...base, ...overrides })).toEqual({ ok: false, error });
   });

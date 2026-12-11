@@ -12,6 +12,7 @@ import {
 import { useTaskActions } from '@/api/actions';
 import { useParseTask } from '@/api/hooks';
 import { Chip } from '@/components/Chip';
+import { describeDuration, DURATION_PRESETS, formatDuration } from '@/lib/duration';
 import {
   applyOverrides,
   DATE_SHORTCUTS,
@@ -29,7 +30,7 @@ type Props = {
   previewDelayMs?: number;
 };
 
-type Picker = 'area' | 'date' | 'priority' | null;
+type Picker = 'area' | 'date' | 'duration' | 'priority' | null;
 const MIN_PREVIEW_LENGTH = 3;
 
 /**
@@ -191,6 +192,11 @@ export function QuickAdd({ projects, previewDelayMs = motion.previewDebounce }: 
               onPress={() => toggle('date')}
             />
             <Chip
+              label={`~${formatDuration(draft.estimated_minutes)}`}
+              accessibilityLabel={`Time needed: about ${describeDuration(draft.estimated_minutes)}. Change`}
+              onPress={() => toggle('duration')}
+            />
+            <Chip
               label={`${PRIORITY_LABEL[draft.priority]} priority`}
               dotColor={draft.priority === 'high' ? t.colors.priorityHigh : undefined}
               selected={draft.priority === 'high'}
@@ -227,6 +233,16 @@ export function QuickAdd({ projects, previewDelayMs = motion.previewDebounce }: 
                     label={PRIORITY_LABEL[priority]}
                     selected={draft.priority === priority}
                     onPress={() => correct({ priority })}
+                  />
+                ))}
+              {picker === 'duration' &&
+                DURATION_PRESETS.map((minutes) => (
+                  <Chip
+                    key={minutes}
+                    label={formatDuration(minutes)}
+                    accessibilityLabel={describeDuration(minutes)}
+                    selected={draft.estimated_minutes === minutes}
+                    onPress={() => correct({ estimated_minutes: minutes })}
                   />
                 ))}
               {picker === 'date' &&

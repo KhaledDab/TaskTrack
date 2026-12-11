@@ -2,7 +2,7 @@ import { fromLocalInput, localDateAfter, toLocalInput } from '@/lib/time';
 import type { TaskDraft } from '@/types/api';
 
 /** Fields the user corrected on the preview chips. They win over what the parser guessed. */
-export type DraftOverrides = Partial<Pick<TaskDraft, 'area' | 'priority' | 'due_at' | 'project_id'>>;
+export type DraftOverrides = Partial<Pick<TaskDraft, 'area' | 'priority' | 'due_at' | 'estimated_minutes' | 'project_id'>>;
 
 export function applyOverrides(draft: TaskDraft, overrides: DraftOverrides): TaskDraft {
   return { ...draft, ...overrides };

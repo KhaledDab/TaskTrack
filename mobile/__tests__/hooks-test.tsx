@@ -17,7 +17,7 @@ it('useTasks fetches with filters', async () => {
 });
 
 it('useParseTask posts the text and returns the draft', async () => {
-  const draft = { title: 'לקנות חלב', area: 'personal', priority: 'medium', due_at: null, project_id: null };
+  const draft = { title: 'לקנות חלב', area: 'personal', priority: 'medium', due_at: null, estimated_minutes: 15, project_id: null };
   const calls = mockFetch(() => ({ body: draft }));
   const { Wrapper } = createWrapper();
 
@@ -76,5 +76,8 @@ it('useCreateTask adds the optimistic task only to unfiltered lists', async () =
   });
 
   await waitFor(() => expect(queryClient.getQueryData<unknown[]>(keys.taskList({}))).toHaveLength(1));
+  expect(queryClient.getQueryData(keys.taskList({}))).toEqual([
+    expect.objectContaining({ title: 'x', estimated_minutes: 30 }),
+  ]);
   expect(queryClient.getQueryData(keys.taskList({ area: 'work' }))).toEqual([]);
 });

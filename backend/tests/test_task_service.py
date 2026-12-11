@@ -66,6 +66,17 @@ def test_update_can_clear_due_date_but_ignores_null_title(db):
     assert task.title == "Keep me"
 
 
+def test_estimated_minutes_default_update_and_null_is_ignored(db):
+    task = make_task(db)
+    assert task.estimated_minutes == 30
+
+    tasks.update_task(db, task.id, TaskUpdate(estimated_minutes=75))
+    assert task.estimated_minutes == 75
+
+    tasks.update_task(db, task.id, TaskUpdate.model_validate({"estimated_minutes": None}))
+    assert task.estimated_minutes == 75
+
+
 def test_update_with_missing_project_fails(db):
     task = make_task(db)
     with pytest.raises(InvalidReferenceError):

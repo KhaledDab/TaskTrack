@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, Text, View, type AccessibilityActionEvent } from 'react-native';
 
 import { SwipeableRow } from '@/components/SwipeableRow';
+import { describeDuration, formatDuration } from '@/lib/duration';
 import { haptics } from '@/lib/haptics';
 import { dueBucket, formatRelativeDue } from '@/lib/time';
 import { AREA_LABEL, createStyles, motion, useReducedMotion, useTheme } from '@/theme';
@@ -88,6 +89,7 @@ export function TaskRow({ task, projectName, now, onToggle, onPress, onDelete }:
     task.title,
     label,
     due && (overdue ? `overdue, ${due}` : `due ${due}`),
+    `takes about ${describeDuration(task.estimated_minutes)}`,
     task.priority === 'high' && 'high priority',
     task.status === 'done' && 'done',
   ]
@@ -141,6 +143,7 @@ export function TaskRow({ task, projectName, now, onToggle, onPress, onDelete }:
               {label}
             </Text>
             {due && <Text style={[s.metaText, overdue && s.overdue]}>{due}</Text>}
+            <Text style={s.metaText}>{formatDuration(task.estimated_minutes)}</Text>
           </View>
         </Pressable>
       </Animated.View>

@@ -18,6 +18,10 @@ tomorrow; "low" if it says someday, no rush, or maybe; otherwise "medium".
 "Friday" or "by Friday" means the next Friday on or after today. "Next week" with no day means \
 Sunday of next week (the week starts on Sunday). Use null if no deadline is mentioned.
 - due_time: the time as 24-hour HH:MM if one is mentioned, else null.
+- estimated_minutes: how many minutes the task will realistically take the student, as a \
+whole number. Use the length the note gives ("2 hours" is 120); otherwise estimate from the \
+kind of task (a quick errand or message 10-15, reading or homework 60-120, an exam study \
+session 120-180, a shift the hours it lasts). Use null only if you cannot guess at all.
 - project_name: copy one name from the existing projects list exactly when the note clearly \
 refers to it, else null. Never invent a project.
 """
