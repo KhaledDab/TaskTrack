@@ -7,6 +7,8 @@ from app.db import Base, UTCDateTime, utcnow
 from app.models.enums import Area, Priority, TaskStatus
 from app.models.project import Project
 
+DEFAULT_ESTIMATED_MINUTES = 30
+
 
 class Task(Base):
     __tablename__ = "tasks"
@@ -22,6 +24,9 @@ class Task(Base):
         Enum(TaskStatus, native_enum=False, length=10), default=TaskStatus.todo, index=True
     )
     due_at: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None, index=True)
+    estimated_minutes: Mapped[int] = mapped_column(
+        default=DEFAULT_ESTIMATED_MINUTES, server_default=str(DEFAULT_ESTIMATED_MINUTES)
+    )
     project_id: Mapped[int | None] = mapped_column(
         ForeignKey("projects.id", ondelete="SET NULL"), default=None, index=True
     )

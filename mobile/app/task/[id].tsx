@@ -6,6 +6,7 @@ import { useTaskActions } from '@/api/actions';
 import { useProjects, useTask, useUpdateTask } from '@/api/hooks';
 import { AreaPicker } from '@/components/AreaPicker';
 import { Chip } from '@/components/Chip';
+import { describeDuration, DURATION_PRESETS, formatDuration } from '@/lib/duration';
 import { formToUpdate, taskToForm, type TaskForm } from '@/lib/taskForm';
 import { ErrorState } from '@/components/States';
 import { createStyles, PRIORITY_LABEL, useTheme } from '@/theme';
@@ -103,6 +104,28 @@ function EditTaskForm({ task }: { task: Task }) {
           accessibilityLabel="Due time"
         />
       </View>
+
+      <Text style={s.label}>Time needed</Text>
+      <View style={[s.row, s.wrap]}>
+        {DURATION_PRESETS.map((minutes) => (
+          <Chip
+            key={minutes}
+            label={formatDuration(minutes)}
+            accessibilityLabel={describeDuration(minutes)}
+            selected={form.estimatedMinutes.trim() === String(minutes)}
+            onPress={() => set('estimatedMinutes', String(minutes))}
+          />
+        ))}
+      </View>
+      <TextInput
+        style={s.input}
+        value={form.estimatedMinutes}
+        onChangeText={(v) => set('estimatedMinutes', v)}
+        keyboardType="number-pad"
+        placeholder="Minutes"
+        placeholderTextColor={t.colors.textSubtle}
+        accessibilityLabel="Time needed in minutes"
+      />
 
       <Text style={s.label}>Notes</Text>
       <TextInput

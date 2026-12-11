@@ -42,12 +42,12 @@ Think Things 3, Linear, Todoist: minimal but warm. Code conventions live in `.cl
 
 ## Task item (`TaskRow`)
 - Checkbox: pop animation + success haptic, then the row fades out after `motion.completeDelay` and moves to Done today, with an undo toast.
-- Title, area dot, project or area label, relative deadline (`formatRelativeDue`: "in 2h", "Fri 14:00"); overdue in `colors.danger`.
+- Title, area dot, project or area label, relative deadline (`formatRelativeDue`: "in 2h", "Fri 14:00"), time needed (`formatDuration`: "45m", "1h 30m"); overdue in `colors.danger`.
 - Priority is a colored edge at the start of the row (high only), never "!!" text; it is also in the screen-reader label.
 - Tap opens `task/[id]`. Native swipe (`SwipeableRow`): right = complete, left = delete (undo toast). The same actions are `accessibilityActions` for screen readers.
 
 ## Quick add (`QuickAdd`)
-- While typing, a debounced parse shows preview chips under the input: area, date/time, priority, project. Tapping a chip opens inline options to correct it; corrections survive re-parses.
+- While typing, a debounced parse shows preview chips under the input: area, date/time, time needed ("~45m", presets from `DURATION_PRESETS`), priority, project. Tapping a chip opens inline options to correct it; corrections survive re-parses.
 - Enter (or the + button) saves: it reuses the preview, or parses and saves in one step. The input clears at once; a toast confirms with undo.
 - Web: Enter submits; "N" focuses the input (`isFocusShortcut`) unless the user is typing in a field.
 

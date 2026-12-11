@@ -41,3 +41,19 @@ def test_live_parse(text, area, due_local_date, project_id):
     else:
         assert draft.due_at is not None
         assert draft.due_at.astimezone(TZ).date().isoformat() == due_local_date
+    assert 1 <= draft.estimated_minutes <= 24 * 60
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "study for the calculus exam for 2 hours tomorrow",
+        "ללמוד למבחן באינפי שעתיים מחר",
+        "أدرس لامتحان التفاضل ساعتين بكرة",
+        "لازم أدرس ל-Infi שעתיים بكرة",
+    ],
+    ids=["english", "hebrew", "arabic", "mixed"],
+)
+def test_live_parse_uses_the_stated_duration(text):
+    draft = get_task_parser().parse(text, NOW, TZ, PROJECTS)
+    assert draft.estimated_minutes == 120

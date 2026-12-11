@@ -91,6 +91,24 @@ def test_invalid_date_is_dropped_and_invalid_time_falls_back():
     assert draft.due_at == datetime(2026, 12, 11, 21, 59, tzinfo=UTC)
 
 
+def test_estimated_minutes_from_gemini():
+    assert run(parsed(estimated_minutes=120))[0].estimated_minutes == 120
+
+
+def test_missing_estimate_defaults_to_30_minutes():
+    assert run(parsed())[0].estimated_minutes == 30
+
+
+@pytest.mark.parametrize("minutes, expected", [(0, 1), (-20, 1), (5000, 1440)])
+def test_estimate_outside_the_allowed_range_is_clamped(minutes, expected):
+    assert run(parsed(estimated_minutes=minutes))[0].estimated_minutes == expected
+
+
+def test_prompt_asks_for_an_estimate():
+    _, messages = run(parsed())
+    assert "estimated_minutes" in messages.last_config.system_instruction
+
+
 def test_project_matched_case_insensitively_and_area_follows_project():
     draft, _ = run(parsed(area=Area.study, project_name=" graduation project "))
     assert draft.project_id == 1

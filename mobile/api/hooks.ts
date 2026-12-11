@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { request } from '@/api/client';
+import { DEFAULT_ESTIMATED_MINUTES } from '@/lib/duration';
 import type {
   Project,
   ProjectCreate,
@@ -105,6 +106,7 @@ export function useCreateTask() {
         priority: data.priority ?? 'medium',
         status: 'todo',
         due_at: data.due_at ?? null,
+        estimated_minutes: data.estimated_minutes ?? DEFAULT_ESTIMATED_MINUTES,
         project_id: data.project_id ?? null,
         created_at: new Date().toISOString(),
         completed_at: null,

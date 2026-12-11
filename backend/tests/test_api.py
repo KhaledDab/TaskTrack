@@ -1,3 +1,4 @@
+import pytest
 from google.genai import types
 
 from app.errors import AIUnavailableError
@@ -41,6 +42,27 @@ def test_create_task_validation(client):
     assert client.post("/tasks", json=naive).status_code == 422
 
 
+def test_estimated_minutes_defaults_and_can_be_edited(client):
+    task = client.post("/tasks", json={"title": "Read chapter", "area": "study"}).json()
+    assert task["estimated_minutes"] == 30
+
+    task_id = task["id"]
+    patched = client.patch(f"/tasks/{task_id}", json={"estimated_minutes": 90})
+    assert patched.json()["estimated_minutes"] == 90
+
+    created = client.post("/tasks", json={"title": "x", "area": "study", "estimated_minutes": 120})
+    assert created.json()["estimated_minutes"] == 120
+
+
+@pytest.mark.parametrize("minutes", [0, -5, 1441, 2.5, "soon"])
+def test_estimated_minutes_out_of_range_is_422(client, minutes):
+    body = {"title": "x", "area": "study", "estimated_minutes": minutes}
+    assert client.post("/tasks", json=body).status_code == 422
+    task_id = client.post("/tasks", json={"title": "x", "area": "study"}).json()["id"]
+    response = client.patch(f"/tasks/{task_id}", json={"estimated_minutes": minutes})
+    assert response.status_code == 422
+
+
 def test_create_task_with_unknown_project_is_422(client):
     response = client.post("/tasks", json={"title": "x", "area": "study", "project_id": 5})
     assert response.status_code == 422
@@ -77,6 +99,7 @@ def test_parse_returns_draft_without_saving(client, fake_models):
         priority="high",
         due_date="2026-12-08",
         due_time="09:00",
+        estimated_minutes=45,
         project_name="life os",
     )
 
@@ -87,6 +110,7 @@ def test_parse_returns_draft_without_saving(client, fake_models):
         "area": "projects",
         "priority": "high",
         "due_at": "2026-12-08T07:00:00Z",
+        "estimated_minutes": 45,
         "project_id": project["id"],
     }
     assert "2026-12-07 21:30 (Monday)" in fake_models.last_contents

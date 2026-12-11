@@ -20,6 +20,7 @@ const draft: TaskDraft = {
   area: 'projects',
   priority: 'high',
   due_at: null,
+  estimated_minutes: 45,
   project_id: 4,
 };
 
@@ -43,6 +44,7 @@ it('shows live preview chips while typing, then saves on Enter', async () => {
   expect(await screen.findByLabelText('Area: Projects. Change')).toBeTruthy();
   expect(screen.getByText('No date')).toBeTruthy();
   expect(screen.getByText('High priority')).toBeTruthy();
+  expect(screen.getByLabelText('Time needed: about 45 minutes. Change')).toBeTruthy();
   expect(screen.getByText('Life OS ×')).toBeTruthy();
   expect(calls[0]).toMatchObject({ method: 'POST', body: { text: TEXT } });
 
@@ -68,6 +70,20 @@ it('saves the user’s chip corrections over the parser’s guess', async () => 
 
   await waitFor(() => expect(calls).toHaveLength(2));
   expect(calls[1].body).toEqual({ ...draft, area: 'study', priority: 'low', project_id: null });
+});
+
+it('changes the time estimate from the duration chip', async () => {
+  const calls = mockFetch(handler);
+  await renderQuickAdd();
+
+  await fireEvent.changeText(screen.getByLabelText('New task'), TEXT);
+  await fireEvent.press(await screen.findByText('~45m'));
+  await fireEvent.press(screen.getByLabelText('2 hours'));
+  expect(screen.getByText('~2h')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('Add task'));
+
+  await waitFor(() => expect(calls).toHaveLength(2));
+  expect(calls[1].body).toEqual({ ...draft, estimated_minutes: 120 });
 });
 
 it('sets a deadline from a date shortcut', async () => {

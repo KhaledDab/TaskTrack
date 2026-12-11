@@ -3,13 +3,17 @@
 A personal, AI-powered task manager for university, shift work, tutoring, side projects and personal goals. One Expo app (iOS, Android, web) with a Python API; Google Gemini turns free text in English, Hebrew, Arabic or a mix into tasks.
 
 ## Features (Phase 1: Core, done)
-- **Natural-language input**: type "submit OS assignment by Friday 14:00" or "להכין שיעור ביום שישי" and press Enter. While you type, chips show what was understood (area, deadline, priority, project); tap one to correct it before saving. On web, press **N** to jump to the input.
+- **Natural-language input**: type "submit OS assignment by Friday 14:00" or "להכין שיעור ביום שישי" and press Enter. While you type, chips show what was understood (area, deadline, time needed, priority, project); tap one to correct it before saving. On web, press **N** to jump to the input.
 - **Today screen**: a greeting, today's progress ("2 today · 1 overdue · 3 done"), and tasks grouped into Overdue, Today, Tomorrow, This week, Later, No deadline and Done today. Filter by area instantly with the chips (or the sidebar on wide screens).
 - **Calendar**: a month view (weeks start on Sunday) with a colored dot per area on days that have open deadlines, overdue day numbers in red, and a green ring when everything due that day is done. Tap a day to see its tasks below the calendar and complete, open or swipe them as on Today. Move between months with ‹ ›, jump back with **Today**, and filter by area with the chips.
 - **Tasks**: title, area (study, work, tutoring, projects, personal), priority, deadline, notes. Tap the circle to complete (with a short animation); on a phone, swipe right to complete or left to delete. Add, complete and delete all show a toast with **Undo**.
 - **Projects**: create, archive, delete; each shows its open task count. Tasks mentioning a project name are linked to it.
 - **Deadlines** are stored in UTC and shown in Jerusalem time ("in 2h", "Fri 14:00").
 - **Design**: light and dark mode follow the device setting; bottom tabs on phones, a sidebar and centered column on wide screens; right-to-left text, screen readers and reduced motion are supported. Design rules live in `.claude/skills/ui-design/SKILL.md` and tokens in `mobile/theme/`.
+
+## Features (Phase 2: Planner, in progress)
+- **Time estimates**: every task has a "time needed" in minutes, which the planner will use to fit tasks into your free time. Gemini suggests one when it reads your note ("study for the exam 2 hours" becomes 2h); with no clue it uses 30 minutes. The quick-add preview shows it as a chip ("~45m") you can tap to change, task rows show it next to the deadline, and the edit screen has quick choices (15m to 3h) plus a box for any value from 1 to 1440 minutes.
+
 
 ## Local setup
 Everything runs on your own machine; no account, cloud service or login is needed.

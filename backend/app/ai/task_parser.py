@@ -13,7 +13,8 @@ from app.ai.prompts import PARSE_TASK_SYSTEM, parse_task_user_message
 from app.config import settings
 from app.errors import AIRefusedError, AIUnavailableError
 from app.models.enums import Area, Priority
-from app.schemas.task import TaskDraft
+from app.models.task import DEFAULT_ESTIMATED_MINUTES
+from app.schemas.task import MAX_ESTIMATED_MINUTES, MIN_ESTIMATED_MINUTES, TaskDraft
 
 END_OF_DAY = time(23, 59)
 
@@ -35,6 +36,7 @@ class ParsedTask(BaseModel):
     priority: Priority
     due_date: str | None
     due_time: str | None
+    estimated_minutes: int | None
     project_name: str | None
 
 
@@ -128,6 +130,13 @@ def _local_due(parsed: ParsedTask, tz: tzinfo) -> datetime | None:
     return datetime.combine(day, at, tzinfo=tz)
 
 
+def _estimate(minutes: int | None) -> int:
+    """Gemini's estimate kept within the allowed range; the default when it gave none."""
+    if minutes is None:
+        return DEFAULT_ESTIMATED_MINUTES
+    return max(MIN_ESTIMATED_MINUTES, min(MAX_ESTIMATED_MINUTES, minutes))
+
+
 def to_draft(parsed: ParsedTask, tz: tzinfo, projects: list[ProjectRef]) -> TaskDraft:
     """Turns Gemini's local-time output into a draft with a UTC deadline and a real project id.
 
@@ -140,6 +149,7 @@ def to_draft(parsed: ParsedTask, tz: tzinfo, projects: list[ProjectRef]) -> Task
         area=project.area if project else parsed.area,
         priority=parsed.priority,
         due_at=due_local.astimezone(UTC) if due_local else None,
+        estimated_minutes=_estimate(parsed.estimated_minutes),
         project_id=project.id if project else None,
     )
 
